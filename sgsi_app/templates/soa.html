@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block titulo %}SoA{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <h1>Declaración de Aplicabilidad <small>Anexo A · 93 controles</small></h1>
+  <a class="btn sec" href="{{ url_for('main.exportar', tipo='soa') }}">Exportar CSV</a>
+</div>
+<form class="filtros" method="get">
+  <select name="dominio"><option value="">Todos los dominios</option>{% for d in dominios %}<option {{ 'selected' if d==dominio }}>{{ d }}</option>{% endfor %}</select>
+  <select name="aplicable"><option value="">Aplicables y excluidos</option><option value="1" {{ 'selected' if aplic=='1' }}>Solo aplicables</option><option value="0" {{ 'selected' if aplic=='0' }}>Solo excluidos</option></select>
+  <button class="btn sec">Filtrar</button> <span class="ayuda">{{ controles|length }} controles</span>
+</form>
+<table class="tabla">
+  <tr><th>Control</th><th>Nombre</th><th>Dominio</th><th>Aplica</th><th>Justificación</th><th>Riesgos</th><th>Estado</th><th></th></tr>
+  {% for c in controles %}
+  <tr>
+    <td>{{ c['codigo'] }}</td><td>{{ c['nombre'] }}</td><td>{{ c['dominio'] }}</td>
+    <td>{% if c['aplicable'] == 1 %}<span class="etiqueta si">Sí</span>{% elif c['aplicable'] == 0 %}<span class="etiqueta no">No</span>{% else %}—{% endif %}</td>
+    <td><small>{{ c['justificacion'] }}</small></td><td><small>{{ c['riesgos'] or '—' }}</small></td>
+    <td>{{ c['estado_impl'] }}</td>
+    <td>{% if puede('editar') %}<a href="{{ url_for('main.control_form', codigo=c['codigo']) }}">Editar</a>{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

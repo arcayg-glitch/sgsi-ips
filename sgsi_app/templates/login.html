@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block titulo %}Ingreso{% endblock %}
+{% block publico %}
+<div class="login">
+  <form method="post" class="tarjeta">
+    <div class="marca grande">SGSI<span>-IPS</span></div>
+    <p>Herramienta de apoyo al diseño del Sistema de Gestión de Seguridad de la Información clínica</p>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Usuario <input name="usuario" required autofocus autocomplete="username"></label>
+    <label>Contraseña <input type="password" name="clave" required autocomplete="current-password"></label>
+    <button class="btn">Ingresar</button>
+    <small>Proyecto de grado · Ingeniería de Sistemas · UNAD</small>
+  </form>
+</div>
+{% endblock %}

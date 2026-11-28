@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block titulo %}Contexto{% endblock %}
+{% block contenido %}
+<h1>Contexto y alcance del SGSI <small>Cláusula 4</small></h1>
+<section class="panel">
+  <h2>Alcance</h2>
+  <p>Procesos asistenciales y de soporte que crean, procesan, almacenan, transmiten, custodian o disponen información clínica en la IPS privada (áreas clínicas, gestión de historia clínica, calidad y TI). Se excluyen los procesos financieros, contables y logísticos que no tratan datos clínicos.</p>
+</section>
+<section class="panel">
+  <h2>Partes interesadas (4.2)</h2>
+  <table class="tabla">
+    <tr><th>Parte interesada</th><th>Tipo</th><th>Necesidades y expectativas</th></tr>
+    {% for p in partes %}<tr><td>{{ p['nombre'] }}</td><td>{{ p['tipo'] }}</td><td>{{ p['necesidades'] }}</td></tr>{% endfor %}
+  </table>
+  {% if puede('editar') %}
+  <form method="post" class="formulario en-linea">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input name="nombre" placeholder="Nueva parte interesada" required>
+    <select name="tipo"><option>Interna</option><option>Externa</option></select>
+    <input name="necesidades" placeholder="Necesidades y expectativas" required class="ancho">
+    <button class="btn">Agregar</button>
+  </form>
+  {% endif %}
+</section>
+<section class="panel">
+  <h2>Requisitos legales y reglamentarios (control 5.31)</h2>
+  <table class="tabla">
+    <tr><th>Norma</th><th>Objeto</th><th>Aplicación al SGSI</th></tr>
+    {% for r in requisitos %}<tr><td><strong>{{ r['norma'] }}</strong></td><td>{{ r['descripcion'] }}</td><td>{{ r['aplicacion'] }}</td></tr>{% endfor %}
+  </table>
+</section>
+{% endblock %}

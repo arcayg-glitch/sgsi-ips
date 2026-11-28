@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block titulo %}Riesgo{% endblock %}
+{% block contenido %}
+<h1>{{ 'Editar' if riesgo and riesgo['id'] else 'Nuevo' }} riesgo</h1>
+<form method="post" class="formulario" id="form-riesgo">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="rejilla">
+    <label>Código <input name="codigo" value="{{ riesgo['codigo'] if riesgo }}" required placeholder="R-13"></label>
+    <label>Activo afectado <select name="activo_id">{% for a in activos %}<option value="{{ a['id'] }}" {{ 'selected' if riesgo and riesgo['activo_id']==a['id'] }}>{{ a['codigo'] }} · {{ a['nombre'] }}</option>{% endfor %}</select></label>
+    <label>Amenaza <input name="amenaza" value="{{ riesgo['amenaza'] if riesgo }}" required></label>
+    <label>Vulnerabilidad <input name="vulnerabilidad" value="{{ riesgo['vulnerabilidad'] if riesgo }}" required></label>
+    <label>Dimensión afectada <select name="dimension">{% for d in dimensiones %}<option {{ 'selected' if riesgo and riesgo['dimension']==d }}>{{ d }}</option>{% endfor %}</select></label>
+    <label>Responsable <input name="responsable" value="{{ riesgo['responsable'] if riesgo }}"></label>
+  </div>
+  <fieldset><legend>Riesgo inherente</legend>
+    <div class="rejilla tres">
+      <label>Probabilidad (1-5) <input type="number" min="1" max="5" name="probabilidad" value="{{ riesgo['probabilidad'] if riesgo else 3 }}" required></label>
+      <label>Impacto (1-5) <input type="number" min="1" max="5" name="impacto" value="{{ riesgo['impacto'] if riesgo else 3 }}" required></label>
+      <div class="calculo">Nivel: <strong id="nivel-inh">—</strong></div>
+    </div>
+  </fieldset>
+  <fieldset><legend>Tratamiento</legend>
+    <label>Opción de tratamiento <select name="tratamiento">{% for t in tratamientos %}<option {{ 'selected' if riesgo and riesgo['tratamiento']==t }}>{{ t }}</option>{% endfor %}</select></label>
+    <label>Plan de tratamiento <textarea name="plan" rows="2">{{ riesgo['plan'] if riesgo }}</textarea></label>
+    <label>Controles del Anexo A (solo aplicables en la SoA)</label>
+    <div class="controles-lista">
+      {% for c in controles %}<label class="check"><input type="checkbox" name="controles" value="{{ c['codigo'] }}" {{ 'checked' if c['codigo'] in seleccion }}> <strong>{{ c['codigo'] }}</strong> {{ c['nombre'] }}</label>{% endfor %}
+    </div>
+  </fieldset>
+  <fieldset><legend>Riesgo residual esperado</legend>
+    <div class="rejilla tres">
+      <label>Probabilidad residual <input type="number" min="1" max="5" name="prob_residual" value="{{ riesgo['prob_residual'] if riesgo else 2 }}" required></label>
+      <label>Impacto residual <input type="number" min="1" max="5" name="imp_residual" value="{{ riesgo['imp_residual'] if riesgo else 2 }}" required></label>
+      <div class="calculo">Nivel: <strong id="nivel-res">—</strong></div>
+    </div>
+  </fieldset>
+  <button class="btn">Guardar</button> <a href="{{ url_for('main.riesgos') }}">Cancelar</a>
+</form>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

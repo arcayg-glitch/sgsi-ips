@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block titulo %}Política{% endblock %}
+{% block contenido %}
+<h1>{{ 'Editar' if pol and pol['id'] else 'Nueva' }} política</h1>
+<form method="post" class="formulario">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="rejilla">
+    <label>Código <input name="codigo" value="{{ pol['codigo'] if pol }}" required placeholder="POL-09"></label>
+    <label>Nombre <input name="nombre" value="{{ pol['nombre'] if pol }}" required></label>
+    <label>Versión <input name="version" value="{{ pol['version'] if pol else '0.1' }}" required></label>
+    <label>Propietario <input name="propietario" value="{{ pol['propietario'] if pol }}" required></label>
+    <label>Estado <select name="estado">{% for e in estados %}<option {{ 'selected' if pol and pol['estado']==e }}>{{ e }}</option>{% endfor %}</select></label>
+    <label>Fecha de aprobación <input type="date" name="fecha_aprobacion" value="{{ pol['fecha_aprobacion'] if pol }}"></label>
+  </div>
+  <label>Objetivo <textarea name="objetivo" rows="2">{{ pol['objetivo'] if pol }}</textarea></label>
+  <label>Controles del Anexo A relacionados <input name="controles" value="{{ pol['controles'] if pol }}" placeholder="5.15, 8.5"></label>
+  <button class="btn">Guardar</button> <a href="{{ url_for('main.politicas') }}">Cancelar</a>
+</form>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block titulo %}Control {{ control['codigo'] }}{% endblock %}
+{% block contenido %}
+<h1>Control {{ control['codigo'] }} <small>{{ control['dominio'] }}</small></h1>
+<p class="intro">{{ control['nombre'] }}</p>
+{% if vinculados %}<div class="panel"><strong>Riesgos que tratan este control:</strong>
+  <ul>{% for v in vinculados %}<li>{{ v['codigo'] }} — {{ v['amenaza'] }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" class="formulario">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>¿Aplica?
+    <select name="aplicable">
+      <option value="1" {{ 'selected' if control['aplicable']==1 }}>Sí, aplicable</option>
+      <option value="0" {{ 'selected' if control['aplicable']==0 }}>No, excluido</option>
+    </select></label>
+  <label>Justificación (inclusión o exclusión) <textarea name="justificacion" rows="3" required>{{ control['justificacion'] or '' }}</textarea></label>
+  <div class="rejilla">
+    <label>Estado <select name="estado_impl">{% for e in estados %}<option {{ 'selected' if control['estado_impl']==e }}>{{ e }}</option>{% endfor %}</select></label>
+    <label>Responsable <input name="responsable" value="{{ control['responsable'] or '' }}"></label>
+  </div>
+  <button class="btn">Guardar</button> <a href="{{ url_for('main.soa') }}">Cancelar</a>
+</form>
+{% endblock %}

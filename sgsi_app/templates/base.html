@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}SGSI-IPS{% endblock %} · SGSI-IPS</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body>
+{% if g.user %}
+<div class="layout">
+  <aside class="menu">
+    <div class="marca">SGSI<span>-IPS</span></div>
+    <p class="sub">ISO/IEC 27001:2022 · Información clínica</p>
+    {% set ep = request.endpoint or '' %}
+    <nav>
+      <a href="{{ url_for('main.tablero') }}" class="{{ 'activo' if ep=='main.tablero' }}">Tablero</a>
+      <a href="{{ url_for('main.contexto') }}" class="{{ 'activo' if ep=='main.contexto' }}">Contexto y alcance</a>
+      <a href="{{ url_for('main.activos') }}" class="{{ 'activo' if 'activo' in ep }}">Inventario de activos</a>
+      <a href="{{ url_for('main.riesgos') }}" class="{{ 'activo' if 'riesgo' in ep }}">Matriz de riesgos</a>
+      <a href="{{ url_for('main.soa') }}" class="{{ 'activo' if ep in ('main.soa','main.control_form') }}">Declaración de Aplicabilidad</a>
+      <a href="{{ url_for('main.politicas') }}" class="{{ 'activo' if 'politica' in ep }}">Políticas</a>
+      <a href="{{ url_for('main.validacion') }}" class="{{ 'activo' if ep=='main.validacion' }}">Validación cláusulas 4-10</a>
+      {% if puede('bitacora') %}<a href="{{ url_for('main.bitacora') }}" class="{{ 'activo' if ep=='main.bitacora' }}">Bitácora</a>{% endif %}
+      {% if puede('usuarios') %}<a href="{{ url_for('main.usuarios') }}" class="{{ 'activo' if ep=='main.usuarios' }}">Usuarios</a>{% endif %}
+    </nav>
+    <div class="usuario">
+      <strong>{{ g.user['nombre'] }}</strong>
+      <small>Rol: {{ g.user['rol'] }}</small>
+      <a href="{{ url_for('main.cambiar_clave') }}">Cambiar contraseña</a>
+      <form method="post" action="{{ url_for('main.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn-link">Cerrar sesión</button>
+      </form>
+    </div>
+  </aside>
+  <main class="contenido">
+    <p class="aviso-sim">Entorno simulado · datos ficticios de una IPS privada (TRL 5)</p>
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+      {% for cat, m in mensajes %}<div class="alerta {{ cat }}">{{ m }}</div>{% endfor %}
+    {% endwith %}
+    {% block contenido %}{% endblock %}
+  </main>
+</div>
+{% else %}
+  {% with mensajes = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in mensajes %}<div class="alerta {{ cat }} flotante">{{ m }}</div>{% endfor %}
+  {% endwith %}
+  {% block publico %}{% endblock %}
+{% endif %}
+</body>
+</html>

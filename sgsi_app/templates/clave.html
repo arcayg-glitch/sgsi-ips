@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block titulo %}Cambiar contraseña{% endblock %}
+{% block contenido %}
+<h1>Cambiar contraseña</h1>
+<form method="post" class="formulario angosto">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Contraseña actual <input type="password" name="actual" required></label>
+  <label>Nueva contraseña <input type="password" name="nueva" required></label>
+  <label>Confirmar <input type="password" name="confirmar" required></label>
+  <p class="ayuda">Mínimo 10 caracteres, con mayúscula, número y carácter especial (control 5.17).</p>
+  <button class="btn">Guardar</button>
+</form>
+{% endblock %}

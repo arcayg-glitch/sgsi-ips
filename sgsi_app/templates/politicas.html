@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block titulo %}Políticas{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <h1>Políticas y procedimientos <small>Cláusula 7.5 · información documentada</small></h1>
+  {% if puede('editar') %}<a class="btn" href="{{ url_for('main.politica_form') }}">+ Nueva política</a>{% endif %}
+</div>
+<table class="tabla">
+  <tr><th>Código</th><th>Documento</th><th>Versión</th><th>Propietario</th><th>Estado</th><th>Aprobación</th><th>Controles</th><th></th></tr>
+  {% for p in politicas %}
+  <tr><td>{{ p['codigo'] }}</td><td><strong>{{ p['nombre'] }}</strong><br><small>{{ p['objetivo'] }}</small></td>
+    <td>{{ p['version'] }}</td><td>{{ p['propietario'] }}</td>
+    <td><span class="etiqueta e-{{ p['estado']|lower|replace(' ','-')|replace('ó','o') }}">{{ p['estado'] }}</span></td>
+    <td>{{ p['fecha_aprobacion'] or '—' }}</td><td><small>{{ p['controles'] }}</small></td>
+    <td>{% if puede('editar') %}<a href="{{ url_for('main.politica_form', pid=p['id']) }}">Editar</a>{% endif %}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

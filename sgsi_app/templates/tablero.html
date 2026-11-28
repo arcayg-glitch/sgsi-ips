@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block titulo %}Tablero{% endblock %}
+{% block contenido %}
+<h1>Tablero del SGSI</h1>
+<p class="intro">Indicadores de los resultados esperados del proyecto (sección 11 del documento maestro).</p>
+<div class="kpis">
+  {% for nombre, valor, detalle in indicadores %}
+  <div class="kpi">
+    <span class="kpi-nombre">{{ nombre }}</span>
+    <span class="kpi-valor">{{ valor }}%</span>
+    <div class="barra"><div class="relleno {{ 'ok' if valor >= 90 else ('medio' if valor >= 60 else 'bajo') }}" data-ancho="{{ valor|round|int }}"></div></div>
+    <span class="kpi-detalle">{{ detalle }}</span>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="dos-col">
+  {% for titulo, m in [('Mapa de calor · riesgo inherente', mapa), ('Mapa de calor · riesgo residual', mapa_res)] %}
+  <section class="panel">
+    <h2>{{ titulo }}</h2>
+    <table class="calor">
+      <tr><th class="eje" rowspan="6">Probabilidad</th></tr>
+      {% for p in [5,4,3,2,1] %}
+      <tr>
+        {% for i in range(1,6) %}
+        {% set n = p * i %}
+        <td class="z-{{ zona_riesgo(n)|lower }}"><small>{{ n }}</small>{% for c in m[(p,i)] %}<span class="chip">{{ c }}</span>{% endfor %}</td>
+        {% endfor %}
+        <th>{{ p }}</th>
+      </tr>
+      {% endfor %}
+      <tr><td></td>{% for i in range(1,6) %}<th>{{ i }}</th>{% endfor %}<td></td></tr>
+      <tr><td></td><th colspan="5" class="eje">Impacto</th><td></td></tr>
+    </table>
+  </section>
+  {% endfor %}
+</div>
+
+<div class="dos-col">
+  <section class="panel">
+    <h2>Riesgos por zona (inherente)</h2>
+    <ul class="zonas">
+      {% for z, n in zonas.items() %}<li><span class="punto z-{{ z|lower }}"></span>{{ z }} <strong>{{ n }}</strong></li>{% endfor %}
+    </ul>
+    <p class="ayuda">Total: {{ total_riesgos }} riesgos. Umbral de aceptación: nivel ≤ 4. Priorización obligatoria: nivel ≥ 10.</p>
+  </section>
+  <section class="panel">
+    <h2>Declaración de Aplicabilidad por dominio</h2>
+    <table class="tabla">
+      <tr><th>Dominio</th><th>Controles</th><th>Aplicables</th><th>Excluidos</th></tr>
+      {% for d in dominios %}<tr><td>{{ d['dominio'] }}</td><td>{{ d['total'] }}</td><td>{{ d['aplicables'] }}</td><td>{{ d['excluidos'] }}</td></tr>{% endfor %}
+    </table>
+  </section>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

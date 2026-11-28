@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block titulo %}Bitácora{% endblock %}
+{% block contenido %}
+<h1>Bitácora de auditoría <small>Control 8.15 · últimos 300 eventos</small></h1>
+<table class="tabla compacta">
+  <tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Entidad</th><th>Detalle</th><th>IP</th></tr>
+  {% for e in eventos %}<tr><td>{{ e['fecha'] }}</td><td>{{ e['usuario'] or '—' }}</td><td><span class="etiqueta">{{ e['accion'] }}</span></td><td>{{ e['entidad'] }}</td><td>{{ e['detalle'] }}</td><td>{{ e['ip'] }}</td></tr>
+  {% else %}<tr><td colspan="6">Sin eventos.</td></tr>{% endfor %}
+</table>
+{% endblock %}

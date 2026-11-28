@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block titulo %}Activos{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <h1>Inventario de activos de información clínica <small>Control 5.9</small></h1>
+  <div>
+    <a class="btn sec" href="{{ url_for('main.exportar', tipo='activos') }}">Exportar CSV</a>
+    {% if puede('editar') %}<a class="btn" href="{{ url_for('main.activo_form') }}">+ Nuevo activo</a>{% endif %}
+  </div>
+</div>
+<form class="filtros" method="get">
+  <input name="q" value="{{ q }}" placeholder="Buscar por código, nombre o propietario">
+  <select name="tipo"><option value="">Todos los tipos</option>{% for t in tipos %}<option {{ 'selected' if t==tipo }}>{{ t }}</option>{% endfor %}</select>
+  <button class="btn sec">Filtrar</button>
+</form>
+<table class="tabla">
+  <tr><th>Código</th><th>Activo</th><th>Tipo</th><th>Propietario</th><th>Ubicación</th><th>C</th><th>I</th><th>D</th><th>Criticidad</th><th>Riesgos</th><th></th></tr>
+  {% for a in activos %}
+  {% set crit = criticidad_activo(a['c'], a['i'], a['d']) %}
+  <tr>
+    <td>{{ a['codigo'] }}</td><td><strong>{{ a['nombre'] }}</strong><br><small>{{ a['descripcion'] }}</small></td>
+    <td>{{ a['tipo'] }}</td><td>{{ a['propietario'] }}</td><td>{{ a['ubicacion'] }}</td>
+    <td>{{ a['c'] }}</td><td>{{ a['i'] }}</td><td>{{ a['d'] }}</td>
+    <td><span class="etiqueta c-{{ crit|lower }}">{{ crit }}</span></td><td>{{ a['n_riesgos'] }}</td>
+    <td class="acciones">{% if puede('editar') %}<a href="{{ url_for('main.activo_form', aid=a['id']) }}">Editar</a>
+      <form method="post" action="{{ url_for('main.activo_eliminar', aid=a['id']) }}" class="confirmar" data-mensaje="¿Eliminar el activo {{ a['codigo'] }}?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn-link rojo">Eliminar</button></form>{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="11">No hay activos que coincidan.</td></tr>{% endfor %}
+</table>
+<p class="ayuda">Escala CID 1 (muy baja) a 5 (muy alta). Criticidad = mayor valor entre C, I y D.</p>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

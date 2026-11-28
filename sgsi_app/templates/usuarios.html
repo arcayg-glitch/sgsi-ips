@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block titulo %}Usuarios{% endblock %}
+{% block contenido %}
+<h1>Usuarios y roles <small>Controles 5.15 a 5.18</small></h1>
+<table class="tabla">
+  <tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Estado</th><th>Creado</th><th></th></tr>
+  {% for u in usuarios %}
+  <tr><td>{{ u['usuario'] }}</td><td>{{ u['nombre'] }}</td><td>{{ u['rol'] }}</td><td>{{ 'Activo' if u['activo'] else 'Inactivo' }}</td><td>{{ u['creado'] }}</td>
+    <td><form method="post" class="en-linea"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="accion" value="estado"><input type="hidden" name="id" value="{{ u['id'] }}">
+      <button class="btn-link">{{ 'Desactivar' if u['activo'] else 'Activar' }}</button></form></td></tr>
+  {% endfor %}
+</table>
+<section class="panel">
+  <h2>Crear usuario</h2>
+  <form method="post" class="formulario en-linea">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="accion" value="crear">
+    <input name="usuario" placeholder="usuario" required>
+    <input name="nombre" placeholder="Nombre completo" required>
+    <select name="rol"><option value="oficial">Oficial de seguridad</option><option value="auditor">Auditor (consulta)</option><option value="admin">Administrador</option></select>
+    <input type="password" name="clave" placeholder="Contraseña" required>
+    <button class="btn">Crear</button>
+  </form>
+  <p class="ayuda">Roles: administrador (todo), oficial de seguridad (edita el SGSI), auditor (solo lectura y bitácora).</p>
+</section>
+{% endblock %}

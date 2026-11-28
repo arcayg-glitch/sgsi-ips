@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block titulo %}Activo{% endblock %}
+{% block contenido %}
+<h1>{{ 'Editar' if activo and activo['id'] else 'Nuevo' }} activo de información</h1>
+<form method="post" class="formulario">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="rejilla">
+    <label>Código <input name="codigo" value="{{ activo['codigo'] if activo }}" required placeholder="ACT-13"></label>
+    <label>Nombre <input name="nombre" value="{{ activo['nombre'] if activo }}" required></label>
+    <label>Tipo <select name="tipo">{% for t in tipos %}<option {{ 'selected' if activo and activo['tipo']==t }}>{{ t }}</option>{% endfor %}</select></label>
+    <label>Propietario <input name="propietario" value="{{ activo['propietario'] if activo }}" required></label>
+    <label>Ubicación <input name="ubicacion" value="{{ activo['ubicacion'] if activo }}"></label>
+    <label>Formato <input name="formato" value="{{ activo['formato'] if activo }}" placeholder="Digital / Físico"></label>
+  </div>
+  <label>Descripción <textarea name="descripcion" rows="2">{{ activo['descripcion'] if activo }}</textarea></label>
+  <div class="rejilla tres">
+    {% for k, n in [('c','Confidencialidad'),('i','Integridad'),('d','Disponibilidad')] %}
+    <label>{{ n }} (1-5) <input type="number" name="{{ k }}" min="1" max="5" value="{{ activo[k] if activo else 3 }}" required></label>
+    {% endfor %}
+  </div>
+  <button class="btn">Guardar</button> <a href="{{ url_for('main.activos') }}">Cancelar</a>
+</form>
+{% endblock %}

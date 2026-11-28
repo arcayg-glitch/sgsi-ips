@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block titulo %}Validación{% endblock %}
+{% block contenido %}
+<h1>Lista de chequeo de conformidad <small>Cláusulas 4 a 10</small></h1>
+<p class="intro">Instrumento de validación del diseño del SGSI (objetivo específico 6).</p>
+<table class="tabla">
+  <tr><th>Cláusula</th><th>Requisito</th><th>Estado</th><th>Evidencia</th>{% if puede('editar') %}<th></th>{% endif %}</tr>
+  {% for it in items %}
+  <tr>
+    <td>{{ it['clausula'] }}</td><td>{{ it['requisito'] }}</td>
+    {% if puede('editar') %}
+    <td colspan="3"><form method="post" class="en-linea">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ it['id'] }}">
+      <select name="estado">{% for e in estados %}<option {{ 'selected' if it['estado']==e }}>{{ e }}</option>{% endfor %}</select>
+      <input name="evidencia" value="{{ it['evidencia'] }}" class="ancho">
+      <button class="btn sec">Guardar</button></form></td>
+    {% else %}
+    <td><span class="etiqueta k-{{ it['estado']|lower|replace(' ','-') }}">{{ it['estado'] }}</span></td><td>{{ it['evidencia'] }}</td>
+    {% endif %}
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

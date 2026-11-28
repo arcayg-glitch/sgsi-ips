@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block titulo %}Riesgos{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <h1>Matriz de riesgos <small>Cláusulas 6.1.2 y 8.2</small></h1>
+  <div>
+    <a class="btn sec" href="{{ url_for('main.exportar', tipo='riesgos') }}">Exportar CSV</a>
+    {% if puede('editar') %}<a class="btn" href="{{ url_for('main.riesgo_form') }}">+ Nuevo riesgo</a>{% endif %}
+  </div>
+</div>
+<form class="filtros" method="get">
+  <select name="zona"><option value="">Todas las zonas</option>{% for z in ['Extremo','Alto','Moderado','Bajo'] %}<option {{ 'selected' if z==zona }}>{{ z }}</option>{% endfor %}</select>
+  <button class="btn sec">Filtrar</button>
+</form>
+<table class="tabla">
+  <tr><th>Código</th><th>Activo</th><th>Amenaza / vulnerabilidad</th><th>CID</th><th>P</th><th>I</th><th>Inherente</th><th>Tratamiento</th><th>Controles</th><th>Residual</th><th></th></tr>
+  {% for r in riesgos %}
+  {% set n = nivel_riesgo(r['probabilidad'], r['impacto']) %}{% set nr = nivel_riesgo(r['prob_residual'], r['imp_residual']) %}
+  <tr>
+    <td>{{ r['codigo'] }}</td><td>{{ r['activo_codigo'] }}<br><small>{{ r['activo_nombre'] }}</small></td>
+    <td><strong>{{ r['amenaza'] }}</strong><br><small>{{ r['vulnerabilidad'] }}</small></td>
+    <td>{{ r['dimension'] }}</td><td>{{ r['probabilidad'] }}</td><td>{{ r['impacto'] }}</td>
+    <td><span class="etiqueta z-{{ zona_riesgo(n)|lower }}">{{ n }} · {{ zona_riesgo(n) }}</span></td>
+    <td>{{ r['tratamiento'] }}<br><small>{{ r['responsable'] }}</small></td>
+    <td><small>{{ r['controles'] or '—' }}</small></td>
+    <td><span class="etiqueta z-{{ zona_riesgo(nr)|lower }}">{{ nr }} · {{ zona_riesgo(nr) }}</span></td>
+    <td class="acciones">{% if puede('editar') %}<a href="{{ url_for('main.riesgo_form', rid=r['id']) }}">Editar</a>
+      <form method="post" action="{{ url_for('main.riesgo_eliminar', rid=r['id']) }}" class="confirmar" data-mensaje="¿Eliminar el riesgo {{ r['codigo'] }}?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn-link rojo">Eliminar</button></form>{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="11">No hay riesgos registrados para este filtro.</td></tr>{% endfor %}
+</table>
+<p class="ayuda">Nivel = Probabilidad × Impacto. Bajo 1-4 (aceptable) · Moderado 5-9 · Alto 10-14 · Extremo 15-25.</p>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}
